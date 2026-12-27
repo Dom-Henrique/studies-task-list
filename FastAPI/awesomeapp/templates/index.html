@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+    <title>Task List</title>
+</head>
+<body>
+    <div class="planner">
+        <header>
+            <h1>SD Task List</h1>
+            <h2>Become your best version, one study session at a time</h2>
+            <p class="today-date" id="today"></p>
+        </header>
+        <main>
+            <form class="new-task" action="/reg_task/" method="post">
+                <input type="text" name="task_name" id="task_name" aria-label="Task name" placeholder="What is your next mission?" required>
+                <textarea name="task_description" id="task_description" aria-label="Task description" placeholder="Task description..." rows="3"></textarea>
+                <div class="form-row">
+                    <input type="date" name="task_date" id="task_date" aria-label="Task date" required>
+                    <button type="submit" id="taskBt">Register task</button>
+                </div>
+            </form>
+
+            <section class="tasks">
+                {% if tasks %}
+                <input type="search" id="search" aria-label="Search tasks" placeholder="Search tasks...">
+                {% endif %}
+                <ul>
+                    {% for task in tasks | default([], true) | sort(attribute='task_date') %}
+                    <li class="task" data-id="{{ task.id }}" data-date="{{ task.task_date }}">
+                        <div class="day"><strong></strong><span></span></div>
+                        <div class="info">
+                            <h3>{{ task.task_name }}</h3>
+                            <p>{{ task.task_description }}</p>
+                            <small></small>
+                        </div>
+                        <button type="button" class="remove" aria-label="Delete {{ task.task_name }}">✕</button>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <p class="empty" id="empty" {% if tasks %}hidden{% endif %}>Your day is free. Register your first task above.</p>
+            </section>
+
+            <p id="error" role="alert"></p>
+            {% if tasks %}
+            <button type="button" class="deleteTasks" aria-label="Delete all tasks">Delete all tasks</button>
+            <div class="confirm" hidden>
+                <span>Delete all tasks?</span>
+                <button type="button" class="danger">Delete all</button>
+                <button type="button" class="cancel">Cancel</button>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+    <script src="{{ url_for('static', path='js/main.js') }}"></script>
+</body>
+</html>
